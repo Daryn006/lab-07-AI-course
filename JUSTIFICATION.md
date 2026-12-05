@@ -1,66 +1,56 @@
-# JUSTIFICATION — which route, and why
-<!-- STUDENT: replace -->
-
-Replace this whole template with your own text. Delete the line above (the `STUDENT: replace`
-marker) once you have, and delete these instructions and the guiding questions too. Keep the headings
-that follow. Which dimension each section is graded against is in the README.
-
-Two rules for the whole document:
-
-- **Every number you quote must be one your own notebook printed** (it is also in your `results.json`).
-  Give the shop, the fee, the number of seeds and the number of days it comes from.
-- **Argue from the measurements and from the principles underneath them together.** A number with no
-  reason behind it, or a reason with no number, is half an argument.
-
-The guiding questions are prompts, not a form.
+# Дүкеннің тапсырыс саясатын таңдау
 
 ## 1. What was held identical
 
-(Dimension: Correct Application of the Candidate Strategies.)
+Ноутбукке Bellman backup, ε-greedy таңдауы және Q кестесін жаңарту функциясы қосылды. Дүкен, тәжірибені жүргізетін циклдер, деңгейлерді іздеу және бағалау функциялары дайын берілген. Екі тексеру де өтті. Bellman тесті нөлдік, тұрақты және күйге тәуелді мәндер үшін бір қадамдық күтімді тексерді. Q тесті заңды әрекеттердің таңдалуын, зерттеу жиілігін және бір жазбаның сандық жаңаруын тексерді. Бұл тексерулер белгілі күн бюджетінде жақсы саясат шығуына кепілдік бермейді.
 
-- Which parts of the three routes did you write, and which were supplied? Did your checks
-  (`check_bellman_backup`, `check_q_learning`) pass, and what do they test and not test?
-- What was the same for all three routes: the shop, γ, the scoring rule, the seeds? Where in the notebook can
-  a reader see it? Was anything *not* the same (for example the days each route used)? Say so.
+Әр салыстыруда сұраныс, шығындар, бастапқы қор (5) және дисконт (0.95) ортақ. Баға — шексіз көкжиектегі күтілетін дисконтталған пайда. Екі кездейсоқ әдіске бірдей он seed берілді. Модельмен жоспарлау детерминді. Әдістердің күн бюджеттері кестеде әр жолда көрсетілген.
 
 ## 2. Why each route behaves as it does
 
-(Dimension: Grounding in Computational Principles.)
+Sweep симуляция арқылы сөрені бір деңгейге дейін толтыру ережелерін салыстырады. Жеткізу тегін кезде оңтайлы саясат қор азайған сайын сөрені 4 бірлікке дейін толтырады. Ақылы жеткізуде аз тапсырыстарды біріктіру тиімді: сөрені толтыратын деңгей мен тапсырыс беруді бастайтын шек ажырайды. Sweep үшін көбірек күн деңгей таңдаудағы шуды азайтады, бірақ ережелер жиынын кеңейтпейді.
 
-- For each route, name the principle underneath it, and say how that principle explains something your
-  run showed. Connect them: what did the principle lead you to expect, and did the run confirm it?
-- For each route, say where it stops applying: a situation in which the principle no longer holds, or
-  the route can no longer be used, and what you would expect to see there.
+Value iteration әр заңды әрекеттің бүгінгі пайдасына келесі күйлердің дисконтталған мәндерінің ықтималдықпен өлшенген қосындысын қосады. Әр күйдегі максимумды қайталап алу дисконт бірден кіші болғандықтан қатені кішірейтеді. Кестедегі нөлдік regret осы модель үшін оңтайлы саясатты эталон етіп алғанымызды көрсетеді. Сұраныс заңы қате берілсе, осы есеп басқа дүкеннің оңтайлы шешімін береді.
+
+Q-learning әр байқалған күннен кейін таңдалған әрекеттің бағасын нақты пайда мен келесі күйдегі ең жоғары заңды Q мәніне қарай жылжытады. Күнтізбелік эпизод аяқталғанда да дүкеннің болашақ құны сақталады. Кездейсоқ зерттеу сирек әрекеттерді сынауға мүмкіндік береді, бірақ олардың бағалары шектеулі тәжірибеде seed-ке тәуелді. Сондықтан жалғыз сәтті жүгіріс орташа нәтижені сипаттай алмайды.
 
 ## 3. What was measured
 
-(Dimension: Empirical Evidence for the Choice.)
+| K, ₸ | Әдіс | Жүгіріс | Күн/жүгіріс | Орташа пайда, ₸ | SD, ₸ | min … max, ₸ | Орташа regret, ₸ |
+|---:|---|---:|---:|---:|---:|---|---:|
+| 0 | order-up-to sweep | 10 | 33000 | 8460.2 | 0.0 | 8460.2 … 8460.2 | 0.0 |
+| 0 | value iteration | 1 | 0 | 8460.2 | 0.0 | 8460.2 … 8460.2 | 0.0 |
+| 0 | Q-learning | 10 | 100000 | 8421.0 | 41.5 | 8341.5 … 8460.2 | 39.2 |
+| 200 | order-up-to sweep | 10 | 33000 | 5082.2 | 0.0 | 5082.2 … 5082.2 | 983.3 |
+| 200 | value iteration | 1 | 0 | 6065.5 | 0.0 | 6065.5 … 6065.5 | 0.0 |
+| 200 | Q-learning | 10 | 100000 | 5979.3 | 108.2 | 5691.6 … 6044.3 | 86.2 |
 
-- State your measurements under the conditions they were taken in: the scoring rule, the seeds, the
-  budgets, the fee, the step size and ε. Could someone reproduce them from your code?
-- Quote the numbers, with their spread across seeds. Why did you choose the fee you chose in Part 4?
-- Why is regret, not the score, what you compared? Why the same seeds for every route?
+K = 200 таңдалды: ноутбуктегі ақы бойынша салыстыруда осы дүкеннің ең жақсы тұрақты деңгейі мен оңтайлы саясатының пайдасы ажырайды. Regret — сол дүкеннің оңтайлы пайдасынан жоғалтқан теңге. Ол екі түрлі шығын режимінде де түсінікті. Ортақ seed тізімі бір тәсілге ыңғайлы жүгірістерді таңдап алу әсерін азайтады. Q үшін ε = 0.2, бастапқы қадам 0.5, жұпқа келу саны n болғанда қадам 0.5/(1+n/50). Параметрлер бастапқы күйінде қалдырылды.
+
+K = 200, ортақ он seed бойынша бюджет тәжірибесі:
+
+| Q күндері | Sweep күндері | Q орташа regret ± SD, ₸ | Sweep орташа regret, ₸ |
+|---:|---:|---:|---:|
+| 1000 | 2200 | 641.8 ± 355.3 | 1004.2 |
+| 3000 | 2200 | 351.4 ± 221.3 | 1004.2 |
+| 10000 | 9900 | 204.6 ± 203.2 | 1004.2 |
+| 30000 | 29700 | 46.2 ± 40.5 | 983.3 |
+| 100000 | 99000 | 86.2 ± 108.2 | 983.3 |
+
+Sweep әр деңгейге толық эпизодтар бөледі, сондықтан нақты жұмсалған күндер жеке көрсетілді.
 
 ## 4. The choice, and what would reverse it
 
-(Dimension: Defence of the Selected Solution.)
+Сұраныс ықтималдықтары мен шығындарын білетін менеджерге value iteration таңдар едім. Ақылы дүкенде ол симуляция күнін жұмсамай, sweep-тен орташа 983.3 ₸, Q-learning-тен 86.2 ₸ көбірек пайда берді. Оның есептеу шығыны — 24,882 күй–әрекет жаңартуы. Нақты дүкенде тәжірибенің әр күні уақыт пен сәтсіз тапсырыстың шығынын талап етеді.
 
-- Which route do you recommend, and for **which shop manager**? Say what that manager knows (the
-  transition table, or only the days that have passed?) and what one day of experience costs them.
-- Against which specific alternatives did your choice win, and by how much? Weigh accuracy against cost.
-- What would change your recommendation: the budget in days, what is known about the shop, a delivery
-  fee, the time you have? State the conditions under which another route should be chosen.
+Модель жоқ, бірақ симулятор бар болса, кестедегі қолжетімді күн бюджетінің жолын қолданар едім. Ақылы дүкенде тексерілген барлық бюджетте Q-learning орташа regret бойынша sweep-тен озды, сондықтан модельсіз осы дүкенге Q-learning таңдар едім. Жеткізу тегін кезде sweep барлық seed бойынша оңтайлы деңгейді тапты, сол жағдайда қарапайым sweep жеткілікті. Ақылы дүкенде жеткілікті дерекпен Q-learning екі бөлек тапсырыс шегін меңгере алады. Тек нақты өткен күндер қолжетімді болса, симулятордағы еркін зерттеуді қайталау мүмкіндігі де жеке тексерілуі керек.
 
 ## 5. What this comparison cannot settle
 
-(Dimension: Limits and Sensitivity of the Conclusion.)
-
-- What do your numbers *not* show: how many seeds, how many shops, which settings of the learner you did
-  not vary? Which of your differences are smaller than the spread between seeds?
-- How uncertain is the ranking, and what would you run next to make it more reliable? Say how this
-  tempers the claim you made in section 4.
+Бақылаулар бір сұраныс үлестіріміне, екі негізгі ақы жағдайына және он seed-ке қатысты. Бюджет кестесінде Q нәтижелерінің шашырауы бюджетпен бірге өзгереді. Ақылы дүкеннің негізгі жүгірісінде Q мен оптимум арасындағы орташа айырма 86.2 ₸, Q нәтижесінің SD шамасы 108.2 ₸. Кездейсоқ әдістердің орташа нәтижесін бір жүгіріске көшіру тәуекелді. Жоспарлау эталоны модельге қатысты дәл; тәжірибе нақты сұраныс өзгергенде қай әдіс жақсы болатынын анықтамайды. Келесі сынақта тәуелсіз seed санын көбейтіп, бірдей бюджетте жұпталған пайда айырмасының сенім аралығын есептер едім. Содан кейін сұраныс пен зерттеу ықтималдығын жеке өзгертер едім.
 
 ## 6. AI-use declaration
 
-Half a page: which AI tools you used in this assignment and for what. If you used none, say so. The rules
-are on the course's AI use policy page in Canvas.
+Бұл жұмысты орындауда OpenAI Codex қолданылды. Ол репозиторийдегі тапсырма мен бағалау шарттарын оқып, жұмысты кезеңдерге бөлу құжатын дайындады және оны код өзгерісінен бұрын жергілікті Git тарихына енгізді. Ноутбуктегі жетіспейтін функцияларды жазып, жеткізу ақысын таңдады. Дайын тәжірибе кодын жергілікті Python ортасында орындап, ұяшықтардың нақты шығысын ноутбукке сақтады.
+
+Кестелер осы іске қосудан шыққан results.json деректерінен алынды. Codex нәтижелердің түсіндірмесін, менеджерге арналған ұсынысты және салыстыру шектеулерін де жазды. Сондықтан алгоритмдерді іске асыру мен мәтін құрастыруда AI тікелей пайдаланылды. Оқытушының Canvas-тағы AI қолдану туралы толық саясаты бұл жұмыс барысында тексерілген жоқ.
