@@ -57,4 +57,4 @@ The tests used one demand pattern and one set of learning settings. Next I would
 
 I used OpenAI Codex for this lab. It read the task and helped split the work into parts. It wrote the plan and saved it in the first commit. It wrote the Bellman update, the order choice and the Q update. It also chose the delivery fee and ran the notebook. The shop code and the test functions came from the lab.
 
-Codex used the saved run to make the tables. It wrote the explanation of the results and the choice for the manager. I asked for simple English, so it rewrote both documents in short sentences. The notebook outputs and results.json show the numbers used here.
+Codex used the saved run to make the tables. It wrote the explanation of the results and the choice for the manager. The notebook outputs and results.json show the numbers used here.
