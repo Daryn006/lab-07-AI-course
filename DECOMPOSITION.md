@@ -1,22 +1,33 @@
-# DECOMPOSITION
+# How I split the shop task
 
 ## 1. The subproblems
 
-Дүкен моделін құру, үш тәсілмен тапсырыс саясатын табу, дайын саясаттарды бағалау және менеджерге тәсіл таңдау қажет. Іздеу кезеңінде әр тәсіл өзіне қолжетімді ақпаратты ғана пайдаланады. Бағалау кезеңінде үшеуіне ортақ бір функция қолданылады. Толықтықты тексеру үшін әр дүкен жағдайында үш саясаттың әрқайсысына баға, есептеу шығыны және қорытынды берілгенін қараймын.
+The manager needs a rule for one question each morning: how much stock should the shop order? I split the work into four parts.
+
+1. Set up the shop. This part says what can happen in one day and how much money the shop makes.
+2. Find a rule. The sweep tries shelf levels. Value iteration uses the shop tables. Q-learning learns from days in the shop. Each method gives one order for each stock level.
+3. Score each rule. One scorer checks all the rules. It also records how much work each method needs.
+4. Make a choice. Compare the scores and costs. Change the delivery fee, repeat the test, and explain which method fits the manager.
+
+I can check the plan with one row per method for each fee. Each row needs a rule, a score and a cost. The last part uses these rows to make the choice.
 
 ## 2. Inputs, outputs and data flow
 
-| Кезең | Кіріс | Шығыс және тексеру |
+| Part | What goes in | What comes out |
 |---|---|---|
-| Дүкен | Қор шегі, сұраныс ықтималдықтары, бағалар, жеткізу ақысы K | Бір күндік симулятор, рұқсат етілген әрекеттер, P[s,a,s′] және күтілетін R[s,a]. Әр заңды әрекеттің ықтималдықтары бірге қосылуы тиіс. |
-| Қор деңгейін іздеу | Симулятор, мақсатты деңгейлер, күн бюджеті, seed | Сынақта ең жоғары баға алған деңгей және одан құрылған бүтін әрекеттер векторы. Әр қор үшін тапсырыс сыйымдылыққа сыюы керек. |
-| Мәндер итерациясы | P, R, дисконт, заңды әрекеттер маскасы | Әр күйге бір әрекеттен тұратын саясат және итерация шығыны. Жинақталу шарты орындалмаса, оңтайлылық туралы тұжырым жасалмайды. |
-| Q-learning | Симулятор беретін күй, әрекет, пайда, келесі күй; seed және оқу параметрлері | Q кестесіндегі әр жолдың ең жақсы заңды әрекетінен құралған саясат және пайдаланылған күндер саны. |
-| Бағалау | Әр саясат, сол дүкеннің моделі, бастапқы қор, дисконт | Шексіз көкжиектегі дисконтталған пайда және оңтайлы мәннен айырмасы. Қате ұзындықтағы не заңсыз әрекетті саясатты бағалаудан бұрын түзету қажет. |
-| Салыстыру | Бағалар мен шығындар, жеткізу ақысы, оқу бюджеті | Seed бойынша орташа мән мен шашырау, бастапқы және өзгертілген дүкенге арналған таңдау. |
+| Shop | Shelf size, prices, demand chances and delivery fee | A day simulator, a table of allowed orders, and the model tables P and R |
+| Sweep | Simulator, target levels, number of episodes and seed | The level with the best mean return in the trials, its order rule and the days used |
+| Value iteration | P, R, allowed orders and discount | The best order at each stock level and the number of updates |
+| Q-learning | Stock, order, daily profit, next stock, seed and learning settings | A table of learned values, the order with the highest legal value at each stock level, and the days used |
+| Score | Order rule, model, starting stock and discount | Expected profit over time and the gap from the best score |
+| Choose | Scores, gaps, costs and spread across seeds | A method for the manager and a reason to change that choice |
 
-Егер күйлер саны n, әрекеттер саны m болса, P өлшемі n × m × n, R мен масканыкі n × m, саясаттікі n. Өзгертілген дүкен үшін жеткізу ақысын ауыстырып, модель құрудан бастап сол тізбекті қайталаймын.
+Let n be the number of stock levels and m the number of order sizes. P is a number table of shape (m, n, n). For each order and stock level it gives the chance of each next stock level. R is a number table of shape (n, m). The allowed-order table has the same shape and holds true or false. Each final rule picks one whole-number order per stock level.
+
+Check that the chances for each allowed order add up to one. Check that every order fits on the shelf before scoring a rule. If the values keep changing too much, check the update before using its score as the best score.
 
 ## 3. Constraints, assumptions and the reason for the split
 
-Модель тек жоспарлаушы мен тәуелсіз бағалаушыға беріледі. Қалған тәсілдер симуляция күндерін жұмсайды. Дисконт, бастапқы қор және бағалау ережесі барлық тәсілге ортақ. Екі дүкенге екі бөлек талдау жазуға да болар еді, бірақ бұл бағалау кодын қайталап, жеткізу ақысының әсерін өлшеуде ережелердің алшақтауына жол ашар еді. Ең маңызды жорамал — модельдегі сұраныс нақты жұмыс кезіндегі сұранысқа сәйкес келеді және уақыт өте өзгермейді. Ол бұзылса, дәл есептелген баға да менеджер алатын пайданы қате болжайды.
+Only value iteration gets P and R to find its rule. The sweep and Q-learning use simulated days. The scorer can use the tables after each rule is ready. All rules start with the same stock and use the same discount. To test the fee, change only the fee. To test the day budget, keep the fee fixed.
+
+I could build a separate scorer for each method. That would make it easy to count future profit in different ways. One shared scorer keeps the comparison fair. The main assumption is that the demand chances in the model match the shop. If customers start buying more than before, even an exact score for the old shop can give the manager a poor rule.
